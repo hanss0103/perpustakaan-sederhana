@@ -1,0 +1,16 @@
+package com.uasray.uas.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class Registrasi {
+    private String nama;
+    private String email;
+    private String password;
+    private String telp;
+    private String alamat;
+}

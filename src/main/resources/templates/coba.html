@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Library Admin</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/logout">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Admin Profile -->
+    <div class="container mt-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Admin Profile</h5>
+                <p class="card-text">Welcome, <span th:text="${namaPengguna}"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="container mt-4">
+        <ul class="nav nav-tabs" id="adminTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="add-book-tab" data-bs-toggle="tab" data-bs-target="#add-book"
+                    type="button" role="tab" aria-controls="add-book" aria-selected="true">Add New Book</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="book-list-tab" data-bs-toggle="tab" data-bs-target="#book-list"
+                    type="button" role="tab" aria-controls="book-list" aria-selected="false">Book List</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="members-tab" data-bs-toggle="tab" data-bs-target="#members" type="button"
+                    role="tab" aria-controls="members" aria-selected="false">Registered Members</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="borrowing-tab" data-bs-toggle="tab" data-bs-target="#borrowing"
+                    type="button" role="tab" aria-controls="borrowing" aria-selected="false">Borrowing</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="returning-tab" data-bs-toggle="tab" data-bs-target="#returning"
+                    type="button" role="tab" aria-controls="returning" aria-selected="false">Returning</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="fines-tab" data-bs-toggle="tab" data-bs-target="#fines" type="button"
+                    role="tab" aria-controls="fines" aria-selected="false">Report</button>
+            </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content" id="adminTabContent">
+            <!-- Add New Book -->
+            <div class="tab-pane fade show active" id="add-book" role="tabpanel" aria-labelledby="add-book-tab">
+                <div class="card mt-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Add New Book</h5>
+                        <form th:action="@{/dashboard/add-buku}" method="post" enctype="multipart/form-data">
+                            <div class="mb-3">
+                                <label for="judul" class="form-label">Book Title</label>
+                                <input type="text" class="form-control" id="judul" name="judul" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="pengarang" class="form-label">Author</label>
+                                <input type="text" class="form-control" id="pengarang" name="pengarang" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="kategori" class="form-label">Category</label>
+                                <select class="form-select" id="kategori" name="kategori" required>
+                                    <option th:each="kategori : ${kategoriList}" th:value="${kategori.id}"
+                                        th:text="${kategori.namaKategori}"></option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="stok" class="form-label">Stock</label>
+                                <input type="number" class="form-control" id="stok" name="stok" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="penerbit" class="form-label">Publisher</label>
+                                <input type="text" class="form-control" id="penerbit" name="penerbit" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="tahunTerbit" class="form-label">Year of Publication</label>
+                                <input type="number" class="form-control" id="tahunTerbit" name="tahunTerbit" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="filePdf" class="form-label">Upload PDF</label>
+                                <input type="file" class="form-control" id="filePdf" name="filePdf"
+                                    accept="application/pdf">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Add Book</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Book List -->
+            <div class="tab-pane fade" id="book-list" role="tabpanel" aria-labelledby="book-list-tab">
+                <div class="card mt-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Book List</h5>
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>Author</th>
+                                    <th>Category</th>
+                                    <th>Stock</th>
+                                    <th>Publisher</th>
+                                    <th>Year</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="buku : ${bukuList}">
+                                    <td th:text="${buku.id}"></td>
+                                    <td th:text="${buku.judul}"></td>
+                                    <td th:text="${buku.pengarang}"></td>
+                                    <td th:text="${buku.kategori.namaKategori}"></td>
+                                    <td th:text="${buku.stok}"></td>
+                                    <td th:text="${buku.penerbit}"></td>
+                                    <td th:text="${buku.tahunTerbit}"></td>
+                                    <td>
+                                        <a class="btn btn-link" th:href="@{/dashboard/openPdf(id=${buku.id})}"
+                                            target="_blank">View</a>
+                                        <a class="btn btn-warning btn-sm"
+                                            th:href="@{/dashboard/update-buku/{id}(id=${buku.id})}">Edit</a>
+                                        <form th:action="@{/dashboard/delete-buku/{id}(id=${buku.id})}" method="post"
+                                            style="display:inline;" onsubmit="return confirmHapus();">
+                                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                <tr th:if="${bukuList != null and #lists.isEmpty(bukuList)}">
+                                    <td colspan="8" class="text-center">No books available.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Registered Members -->
+            <div class="tab-pane fade" id="members" role="tabpanel" aria-labelledby="members-tab">
+                <div class="card mt-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Registered Members</h5>
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Member ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="anggota : ${anggotaList}">
+                                    <td th:text="${anggota.id}"></td>
+                                    <td th:text="${anggota.nama}"></td>
+                                    <td th:text="${anggota.email}"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Borrowing -->
+            <div class="tab-pane fade" id="borrowing" role="tabpanel" aria-labelledby="borrowing-tab">
+                <div class="card mt-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Borrowing</h5>
+                        <form th:action="@{/dashboard/borrow-book}" method="post">
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email Anggota</label>
+                                <input type="email" class="form-control" id="email" name="email" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="book" class="form-label">Pilih Buku</label>
+                                <select class="form-select" id="book" name="bookId" required>
+                                    <option th:each="buku : ${bukuList}" th:value="${buku.id}" th:text="${buku.judul}">
+                                    </option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Pinjam Buku</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Returning -->
+            <div class="tab-pane fade" id="returning" role="tabpanel" aria-labelledby="returning-tab">
+                <div class="card mt-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Returning</h5>
+                        <form th:action="@{/dashboard/search-anggota}" method="post">
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Enter Member email</label>
+                                <input type="email" class="form-control" id="email" name="email" th:value="${email}"
+                                    required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Search</button>
+                        </form>
+                        <!-- Jika anggota ditemukan, tampilkan informasi anggota dan buku yang dipinjam -->
+                        <div th:if="${anggota != null}">
+                            <h3>Member Details</h3>
+                            <p><strong>Name:</strong> <span th:text="${anggota.nama}"></span></p>
+                            <p><strong>Email:</strong> <span th:text="${anggota.email}"></span></p>
+                            <p><strong>Phone:</strong> <span th:text="${anggota.telp}"></span></p>
+                            <p><strong>Address:</strong> <span th:text="${anggota.alamat}"></span></p>
+                            <h3>Books Borrowed</h3>
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Judul Buku</th>
+                                        <th scope="col">Tanggal Pinjam</th>
+                                        <th scope="col">Tanggal Kembali</th>
+                                        <th scope="col">Status</th>
+                                        <th scope="col">Denda</th>
+                                        <th scope="col">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="peminjaman : ${borrowedBooks}">
+                                        <td th:text="${peminjaman.buku.judul}"></td>
+                                        <td th:text="${peminjaman.tanggalPinjam}"></td>
+                                        <td th:text="${peminjaman.tanggalKembali}"></td>
+                                        <td th:text="${peminjaman.status}"></td>
+                                        <td th:text="${peminjaman.denda}"></td>
+                                        <td>
+                                            <form th:action="@{/dashboard/return-book/{id}(id=${peminjaman.id})}"
+                                                method="post">
+                                                <button type="submit" class="btn btn-success btn-sm"
+                                                    th:disabled="${peminjaman.status != 'DIPINJAM'}">Kembalikan</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Laporan Pengembalian -->
+                <div class="tab-pane fade" id="fines" role="tabpanel" aria-labelledby="fines-tab">
+                    <div class="card mt-3">
+                        <div class="card-body">
+                            <h5 class="card-title">Return Book Report</h5>
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Book Title</th>
+                                        <th>Member Name</th>
+                                        <th>Borrow Date</th>
+                                        <th>Return Date</th>
+                                        <th>Status</th>
+                                        <th>Fine</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="pengembalian : ${pengembalianList}">
+                                        <td th:text="${pengembalian.id}"></td>
+                                        <td th:text="${pengembalian.peminjaman.buku.judul}"></td>
+                                        <td th:text="${pengembalian.peminjaman.anggota.nama}"></td>
+                                        <td th:text="${pengembalian.peminjaman.tanggalPinjam}"></td>
+                                        <td th:text="${pengembalian.tanggalDikembalikan}"></td>
+                                        <td th:text="${pengembalian.peminjaman.status}"></td>
+                                        <td th:text="${pengembalian.denda}"></td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(pengembalianList)}">
+                                        <td colspan="7" class="text-center">No return records found.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- JavaScript for Bootstrap -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+        <script>
+            function confirmHapus() {
+                return confirm('Kamu yakin ingin menghapus buku ini?');
+            }
+        </script>
+</body>
+
+</html>

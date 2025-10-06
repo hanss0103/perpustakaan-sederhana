@@ -1,0 +1,22 @@
+::-webkit-scrollbar{
+    display: none;
+}
+
+.navbar {
+    transition: background-color 0.8s ease;
+}
+
+.navbar:hover {
+    background-color: #004085;
+}
+
+.book-card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+}
+
+footer {
+    margin-top: 30px;
+    font-size: 0.9rem;
+}

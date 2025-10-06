@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Library Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+         ::-webkit-scrollbar {
+            display: none;
+        }
+
+        .navbar {
+            transition: background-color 0.8s ease;
+        }
+
+        .navbar:hover {
+            background-color: #004085;
+        }
+
+        .book-card:hover {
+            background-color: #576c83;
+            color: aliceblue;
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        footer {
+            margin-top: 30px;
+            font-size: 0.9rem;
+        }
+
+        .fade-in {
+            opacity: 0;
+            animation: fadeIn 0.2s ease-in forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-book"></i> Hans Library Dashboard
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <div class="container mt-3">
+        <div class="card">
+            <div class="card-body d-flex align-items-center">
+                <i class="fas fa-user-circle fa-3x me-3 text-primary"></i>
+                <div>
+                    <h5 class="card-title">Welcome!!</h5>
+                    <p class="card-text">Hello, <span th:text="${namaPengguna}"></span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash messages -->
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show mx-3 mt-3" role="alert">
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mx-3 mt-3" role="alert">
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="container mt-4">
+        <ul class="nav nav-tabs" id="libraryTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="books-tab" data-bs-toggle="tab" data-bs-target="#books" type="button"
+                    role="tab" aria-controls="books" aria-selected="true">
+                    <i class="fas fa-book-open"></i> Books
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="borrow-tab" data-bs-toggle="tab" data-bs-target="#borrow" type="button"
+                    role="tab" aria-controls="borrow" aria-selected="false">
+                    <i class="fas fa-book-reader"></i> Borrowed Books
+                </button>
+            </li>
+        </ul>
+        <div class="tab-content mt-3" id="libraryTabsContent">
+            <!-- Books Tab -->
+            <div class="tab-pane fade show active" id="books" role="tabpanel" aria-labelledby="books-tab">
+                <div class="card mb-4 shadow">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-search"></i> Search and Filter Books
+                        </h5>
+                        <form th:action="@{/search}" method="get" class="search-form">
+                            <div class="row">
+                                <div class="col-md-6 mb-2">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" name="query"
+                                            placeholder="Search by title or author" th:value="${query}">
+                                        <button class="btn btn-primary" type="submit">
+                                            <i class="fas fa-search"></i> Search
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <div class="input-group">
+                                        <select class="form-select" onchange="location = this.value;">
+                                            <option th:value="@{/home(query='')}" th:selected="${kategoriId == null}">
+                                                All Categories
+                                            </option>
+                                            <option th:each="cat : ${kategori}"
+                                                    th:value="@{/home(kategoriId=${cat.id}, query='')}"
+                                                    th:text="${cat.namaKategori}"
+                                                    th:selected="${kategoriId == cat.id}">
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="row" th:if="${bukuList != null and bukuList.size() > 0}">
+                    <div class="col-md-4 mb-3" th:each="book : ${bukuList}">
+                        <div class="card book-card shadow-sm">
+                            <div class="card-body">
+                                <h6 class="card-title" th:text="${book.judul}"></h6>
+                                <p class="card-text" th:text="${book.pengarang}"></p>
+                                <p class="card-text" th:text="${book.kategori.namaKategori}"></p>
+                                <p class="card-text" th:text="'Stock: ' + ${book.stok}"></p>
+                                <div th:if="${book.filePdf != null}">
+                                    <a class="btn btn-sm btn-outline-info" th:href="@{/home/openPdf(id=${book.id})}"
+                                        target="_blank">
+                                        <i class="fas fa-file-pdf"></i> Open Book
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div th:if="${bukuList == null or bukuList.size() == 0}" class="alert alert-warning">
+                    No books found.
+                </div>
+            </div>
+            <!-- Borrowed Books Tab -->
+            <div class="tab-pane fade" id="borrow" role="tabpanel" aria-labelledby="borrow-tab">
+                <div th:if="${borrowedBooks != null and borrowedBooks.size() > 0}" class="card mb-4 shadow">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-list-alt"></i> Borrowed Books
+                        </h5>
+                        <ul class="list-group">
+                            <li th:each="borrowedBook : ${borrowedBooks}" class="list-group-item">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h6 th:text="${borrowedBook.buku.judul}"></h6>
+                                        <p th:text="${borrowedBook.buku.pengarang}"></p>
+                                    </div>
+                                    <div class="col-md-6 text-end">
+                                        <p>
+                                            <strong>Return Date:</strong> <span
+                                                th:text="${borrowedBook.tanggalKembali}"></span>
+                                        </p>
+                                        <p>
+                                            <strong>Fine:</strong> <span th:text="${borrowedBook.denda}"></span>
+                                        </p>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div th:if="${borrowedBooks == null or borrowedBooks.size() == 0}" class="alert alert-info">
+                    You have no borrowed books.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light text-center py-3">
+        <p>&copy; 2024 Hans Library. All Rights Reserved.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            document.body.classList.add('fade-in');
+        });
+
+        const tabs = document.querySelectorAll('.nav-link');
+        const tabContent = document.querySelectorAll('.tab-pane');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabContent.forEach(content => content.classList.remove('fade-in'));
+                setTimeout(() => {
+                    const activeTabContent = document.querySelector(tab.dataset.bsTarget);
+                    activeTabContent.classList.add('fade-in');
+                }, 50);
+            });
+        });
+    </script>
+</body>
+
+</html>

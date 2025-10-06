@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Registrasi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        ::-webkit-scrollbar{
+            display: none;
+        }
+
+        body {
+            background-color: #5c7394;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        a{
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 500px;
+            background-color: white;
+            margin-top: 40px;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .registration-form {
+            margin-top: 20px;
+        }
+
+        .registration-form i {
+            color: #4e73df;
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .registration-form i:hover {
+            transform: rotate(360deg);
+        }
+
+        .form-control:focus {
+            border-color: #4e73df;
+            box-shadow: 0 0 5px rgba(78, 115, 223, 0.5);
+        }
+
+        .btn-primary {
+            background-color: #4e73df;
+            border: none;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #2e59d9;
+            cursor: pointer;
+        }
+
+        .text-center a {
+            color: #4e73df;
+        }
+
+        .text-center a:hover {
+            color: #2e59d9;
+            text-decoration: none;
+        }
+
+        footer {
+            background-color: #343a40;
+            color: white;
+            text-align: center;
+            padding: 10px 0;
+            position: relative;
+            bottom: 0;
+            width: 100%;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div>
+            <!-- Flash Messages -->
+            <div th:if="${messageType == 'success'}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <span th:text="${message}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            <div th:if="${messageType == 'error'}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <span th:text="${message}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+
+        <div class="registration-form">
+            <div class="text-center mb-4">
+                <i class="fas fa-user-plus fa-5x"></i>
+            </div>
+            <h1 class="text-center">Registrasi</h1>
+            <form th:action="@{/registrasi}" method="post">
+                <div class="mb-3">
+                    <label for="nama" class="form-label"><i class="fas fa-user"></i> Nama</label>
+                    <input type="text" class="form-control" id="nama" name="nama" th:value="${request.nama}" placeholder="Nama" required>
+                </div>
+                <div class="mb-3">
+                    <label for="email" class="form-label"><i class="fas fa-envelope"></i> Email</label>
+                    <input type="email" class="form-control" id="email" name="email" th:value="${request.email}" placeholder="Email" required>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label"><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" class="form-control" id="password" name="password" placeholder="Password" required>
+                </div>
+                <div class="mb-3">
+                    <label for="telp" class="form-label"><i class="fas fa-phone"></i> Telepon</label>
+                    <input type="text" class="form-control" id="telp" name="telp" th:value="${request.telp}" placeholder="Telepon" required>
+                </div>
+                <div class="mb-3">
+                    <label for="alamat" class="form-label"><i class="fas fa-map-marker-alt"></i> Alamat</label>
+                    <textarea class="form-control" id="alamat" name="alamat" rows="3" th:text="${request.alamat}" placeholder="Alamat" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Registrasi</button>
+                <p class="text-center mt-3">Already have an account? <a th:href="@{/log-in}">Login</a></p>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 Hnas Library | All rights reserved</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
